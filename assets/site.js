@@ -20,6 +20,43 @@ function setMenu(o){menu.classList.toggle("open",o);mbtn.setAttribute("aria-expa
 mbtn.addEventListener("click",function(){setMenu(!menu.classList.contains("open"))});
 menu.addEventListener("keydown",function(e){if(e.key==="Escape"&&menu.classList.contains("open")){setMenu(false);mbtn.focus()}});
 
+/* Numbers count up once, when they come into view */
+if("IntersectionObserver" in window&&!root2().classList.contains("still")&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){
+ var cio=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;cio.unobserve(e.target);var el=e.target,txt=el.textContent,m=txt.match(/^(\d+)(\+?)$/);if(!m)return;var to=+m[1],t0=null;
+  el.setAttribute("aria-label",txt);var step=function(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/1100);el.textContent=Math.round(to*(1-Math.pow(1-k,3)))+m[2];if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)})},{threshold:.6});
+ $$(".nums strong").forEach(function(n){if(/^\d+\+?$/.test(n.textContent)&&+n.textContent.replace("+","")<1900)cio.observe(n)})}
+function root2(){return document.documentElement}
+
+/* Featured speakers: a carousel that moves on its own every few seconds, with a Pause button. It stays still on devices set to reduce motion. */
+$$("[data-car]").forEach(function(c){var t=$(".car-t",c),p=$("[data-cp]",c),n=$("[data-cn]",c),a=$("[data-cauto]",c),timer=null,held=false,
+ w=function(){var li=$("li",t);return li?li.getBoundingClientRect().width+16:300},
+ go=function(d){var max=t.scrollWidth-t.clientWidth-2;if(d>0&&t.scrollLeft>=max)t.scrollTo({left:0,behavior:"smooth"});else t.scrollBy({left:d*w(),behavior:"smooth"})},
+ calm=document.documentElement.classList.contains("still")||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches),
+ run=function(){clearInterval(timer);if(!held&&!calm)timer=setInterval(function(){go(1)},4200)},stop=function(){clearInterval(timer)};
+ p.addEventListener("click",function(){go(-1)});n.addEventListener("click",function(){go(1)});
+ t.addEventListener("keydown",function(e){if(e.target!==t)return;if(e.key==="ArrowRight"){e.preventDefault();go(1)}if(e.key==="ArrowLeft"){e.preventDefault();go(-1)}});
+ if(!calm){a.hidden=false;a.addEventListener("click",function(){held=!held;a.setAttribute("aria-pressed",held);a.textContent=held?"Play":"Pause";held?stop():run()});
+  c.addEventListener("mouseenter",stop);c.addEventListener("mouseleave",run);c.addEventListener("focusin",stop);c.addEventListener("focusout",function(e){if(!c.contains(e.relatedTarget))run()});run()}});
+
+/* Speaker groups rise into place once as they come into view */
+if("IntersectionObserver" in window&&!document.documentElement.classList.contains("still")){var rio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("seen");rio.unobserve(e.target)}})},{rootMargin:"0px 0px -6% 0px"});
+ $$(".evb").forEach(function(x){x.classList.add("rv");rio.observe(x)})}
+
+/* ---------- motion ---------- */
+var calmAll=document.documentElement.classList.contains("still")||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+/* reading progress and a compact header after the first screen */
+var bar=document.createElement("div");bar.className="prog";bar.setAttribute("aria-hidden","true");document.body.appendChild(bar);
+var hp=$(".hero-p img"),tick=false;
+function onScroll(){tick=false;var h=document.documentElement,max=h.scrollHeight-h.clientHeight,y=h.scrollTop;bar.style.transform="scaleX("+(max>0?y/max:0)+")";
+ document.body.classList.toggle("scrolled",y>140);if(hp&&!calmAll&&y<900)hp.style.setProperty("--py",(y*.18).toFixed(1)+"px")}
+addEventListener("scroll",function(){if(!tick){tick=true;requestAnimationFrame(onScroll)}},{passive:true});onScroll();
+/* things rise or wipe into place once, as they reach the screen */
+if("IntersectionObserver" in window&&!calmAll){var vio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("seen");vio.unobserve(e.target)}})},{rootMargin:"0px 0px -7% 0px"});
+ $$(".band h2.big,.card,.proj,.ecard,.tickets>li,.pubs>li,.steps>li,.nums>li,.frames>li,.chair,.quote,.minis,.whos>li,.vals>div,.pil,.cut,.voice,.ra,.ways>li,.news li").forEach(function(x){
+  var sib=x.parentElement?Array.prototype.indexOf.call(x.parentElement.children,x):0;x.style.setProperty("--d",Math.min(sib,6)*70+"ms");x.classList.add("rv");vio.observe(x)})}
+/* the speaker names glide along; Pause stops them */
+$$(".mqs").forEach(function(m){var b=$("[data-mq]",m);if(calmAll)return;b.hidden=false;b.addEventListener("click",function(){var on=m.classList.toggle("held");b.setAttribute("aria-pressed",on);b.textContent=on?"Play":"Pause"})});
+
 /* Five pillars */
 $$(".pil").forEach(function(p){p.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
  $$("li",p).forEach(function(l){var on=l.contains(b);l.classList.toggle("open",on);$("button",l).setAttribute("aria-expanded",on)})})});
@@ -43,7 +80,7 @@ $$(".filters").forEach(function(f){f.hidden=false;var box=f.closest(".wrap"),st=
  f.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var v=b.dataset.f,n=0;
   $$("button",f).forEach(function(x){x.setAttribute("aria-pressed",x===b)});
   $$("[data-cat]",box).forEach(function(a){a.hidden=v!=="all"&&a.dataset.cat!==v;if(!a.hidden)n++});
-  $$(".yr-g",box).forEach(function(g){g.hidden=!$$("li[data-cat]",g).some(function(l){return !l.hidden})});st.textContent="Showing "+n+" "+noun+(n===1?"":"s")+(v==="all"?"":" in "+b.textContent)})});
+  $$(".yr-g,.evb",box).forEach(function(g){g.hidden=!$$("li[data-cat]",g).some(function(l){return !l.hidden})});st.textContent="Showing "+n+" "+noun+(n===1?"":"s")+(v==="all"?"":" in "+b.textContent)})});
 
 /* Links to a closed section open it */
 function openAt(t){if(t&&t.tagName==="DETAILS"){t.open=true;$("summary",t).focus({preventScroll:true});t.scrollIntoView();return true}}
