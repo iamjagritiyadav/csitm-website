@@ -61,6 +61,26 @@ $$(".mqs").forEach(function(m){var b=$("[data-mq]",m);if(calmAll)return;b.hidden
 $$(".pil").forEach(function(p){p.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
  $$("li",p).forEach(function(l){var on=l.contains(b);l.classList.toggle("open",on);$("button",l).setAttribute("aria-expanded",on)})})});
 
+/* Team slider. The middle card is the only one reachable by Tab; the others are inert until shown. Large text sizes keep the plain grid. */
+$$("[data-cf]").forEach(function(c){if(document.documentElement.classList.contains("big-t"))return;
+ var it=$$(".cf-i",c),d=$$("[data-cfi]",c),st=$("[data-cfs]",c),n=it.length,k=0,first=true;if(n<2)return;
+ c.classList.add("on");$(".cf-n",c).hidden=false;
+ function fit(){var h=0;it.forEach(function(i){h=Math.max(h,i.offsetHeight)});c.style.setProperty("--cfh",(h+56)+"px")}
+ function go(j){k=(j+n)%n;it.forEach(function(i,x){var r=(x-k+n)%n,cl=r===0?"c0":r===1?"cr":r===n-1?"cl":"";i.className="cf-i"+(cl?" "+cl:"");i.inert=r!==0;i.setAttribute("aria-hidden",r!==0)});
+  d.forEach(function(b,x){b.setAttribute("aria-current",x===k)});if(!first)st.textContent=(k+1)+" of "+n+": "+$("h3",it[k]).textContent;first=false}
+ $("[data-cfp]",c).addEventListener("click",function(){go(k-1)});$("[data-cfn]",c).addEventListener("click",function(){go(k+1)});
+ d.forEach(function(b,x){b.addEventListener("click",function(){go(x)})});
+ it.forEach(function(i,x){i.addEventListener("click",function(){if(x!==k)go(x)})});
+ var sx=null;c.addEventListener("touchstart",function(e){sx=e.touches[0].clientX},{passive:true});
+ c.addEventListener("touchend",function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40)go(k+(dx<0?1:-1));sx=null});
+ go(0);fit();addEventListener("resize",fit);addEventListener("load",fit)});
+
+/* Focus areas: one group open at a time. Pointing at a group opens it on wide screens. */
+$$(".fa").forEach(function(f){var open=function(b){$$(".fa>li",f).forEach(function(l){var on=l.contains(b);l.classList.toggle("open",on);$(".fa-b",l).setAttribute("aria-expanded",on)})};
+ $$(".fa>li",f).forEach(function(l,i){l.classList.toggle("open",i===0)});
+ f.addEventListener("click",function(e){var b=e.target.closest(".fa-b");if(b)open(b)});
+ if(window.matchMedia&&matchMedia("(hover:hover) and (min-width:58rem)").matches)$$(".fa-b",f).forEach(function(b){b.addEventListener("mouseenter",function(){if(!document.documentElement.classList.contains("big-t"))open(b)})})});
+
 /* Windows: people and photos. <dialog> keeps focus inside and returns it on close. */
 $$("dialog").forEach(function(d){d.addEventListener("click",function(e){if(e.target===d||e.target.closest("[data-close]")||e.target.closest("a[href]"))d.close()})});
 var spot=$("#spot"),wide=function(){return window.matchMedia&&matchMedia("(min-width: 58rem)").matches&&!root.classList.contains("big-t")},root=document.documentElement;
