@@ -318,9 +318,9 @@ html:not(.has-js) .mqs ul[aria-hidden],.still .mqs ul[aria-hidden]{display:none}
 .fa-ph span:nth-child(1){left:0;top:12%;transform:rotate(-4deg)}.fa-ph span:nth-child(2){right:2%;top:0;width:46%;transform:rotate(3.5deg);z-index:1}.fa-ph span:nth-child(3){left:27%;bottom:0;width:42%;transform:rotate(-1deg);z-index:2}
 .fa-p .state{font-size:clamp(1.15rem,1rem + .5vw,1.4rem);margin:0 0 1rem}.fa-p .chips{margin-bottom:1.4rem}
 .fa-r{font-weight:700;margin:0 0 .3rem}.fa-l{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:.2rem 1.4rem}.fa-l li{margin:0}.fa-l a{display:inline-flex;align-items:center;min-height:2.75rem;text-underline-offset:.2em}
-@media(min-width:58rem){html.has-js:not(.big-t) .fa{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);grid-template-rows:repeat(6,auto) 1fr;column-gap:clamp(2.5rem,5vw,5rem)}
+@media(min-width:58rem){html.has-js:not(.big-t) .fa{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);grid-template-rows:repeat(17,auto) 1fr;column-gap:clamp(2.5rem,5vw,5rem)}
  html.has-js:not(.big-t) .fa>li{display:contents}html.has-js:not(.big-t) .fa h3{grid-column:1}
- html.has-js:not(.big-t) .fa-p{grid-column:2;grid-row:1/span 7;padding-top:0}}
+ html.has-js:not(.big-t) .fa-p{grid-column:2;grid-row:1/span 18;padding-top:0}}
 .fa{border-top:0}.fa>li:first-child h3{border-top:1px solid var(--ctl)}
 @media(max-width:34rem){.fa-c{display:none}.fa-ph{height:12rem}}
 @media(prefers-reduced-motion:no-preference){html:not(.still) .fa>li.open .fa-ph span{animation:fa-in .55s cubic-bezier(.2,.7,.2,1) both}html:not(.still) .fa>li.open .fa-ph span:nth-child(2){animation-delay:.08s}html:not(.still) .fa>li.open .fa-ph span:nth-child(3){animation-delay:.16s}
@@ -370,3 +370,22 @@ html:not(.has-js) .mqs ul[aria-hidden],.still .mqs ul[aria-hidden]{display:none}
 .has-js:not(.still) .proj a:hover .pim img{transform:scale(1.05)}
 .proj .pim+.cat{margin-top:1.1rem}.proj h3{margin-top:.6rem}
 .phead .cut img[src$=".svg"]{object-fit:cover}
+
+/* v15: 17 single areas: compact rows, sticky picture panel */
+.fa-b{min-height:3rem;padding:.6rem .2rem;font-size:clamp(1.05rem,.95rem + .35vw,1.22rem)}.fa-i{width:1.7rem;height:1.7rem}
+@media(min-width:58rem){html.has-js:not(.big-t) .fa-p{position:sticky;top:6rem;align-self:start}}
+/* v15: square team photos */
+.cf-ph{border-radius:6px;width:9.5rem;height:9.5rem;margin-top:-4.75rem}.cf-ph .face,.cf-ph .face img{border-radius:0!important}
+/* v15: chairperson message page */
+.cmsg{display:grid;grid-template-columns:minmax(0,16rem) minmax(0,1fr);gap:2.5rem clamp(2.5rem,6vw,6rem);align-items:start}
+.cmsg-p{position:sticky;top:6rem}.cmsg-p .fr{max-width:15rem}.cmsg-p .face,.cmsg-p .face img{border-radius:0!important;width:100%;height:auto}
+.cmsg-n{margin:1.6rem 0 .5rem}.cmsg-n b{font:600 1.3rem/1.3 var(--serif)}
+.cmsg-t{max-width:42rem}.cmsg-t>p:first-of-type:not(.ph-note),.ph-note+p{font:400 clamp(1.25rem,1.1rem + .5vw,1.5rem)/1.5 var(--serif)}
+.cmsg-t>p{margin:0 0 1.2rem}
+.ph-note{border:2px dashed var(--ctl);padding:.8rem 1rem;background:var(--cream)}
+.cmsg-s{margin-top:2.4rem!important;padding-top:1.4rem;border-top:3px solid var(--red);width:fit-content;min-width:16rem}.cmsg-s b{font:600 1.25rem/1.3 var(--serif)}
+.chair .face,.chair .face img,.voice .face,.voice .face img{border-radius:0!important}
+@media(max-width:48rem){.cmsg{grid-template-columns:minmax(0,1fr)}.cmsg-p{position:static}.cmsg-p .fr{max-width:12rem}}
+.big-t .cmsg{grid-template-columns:minmax(0,1fr)}.big-t .cmsg-p{position:static}
+.cmsg-s{min-width:min(16rem,100%);max-width:100%}.big-t .btns .btn{white-space:normal;max-width:100%}
+.cf-ph{max-width:calc(100% - 1rem);height:auto;aspect-ratio:1}
