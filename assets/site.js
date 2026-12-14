@@ -61,19 +61,37 @@ $$(".mqs").forEach(function(m){var b=$("[data-mq]",m);if(calmAll)return;b.hidden
 $$(".pil").forEach(function(p){p.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
  $$("li",p).forEach(function(l){var on=l.contains(b);l.classList.toggle("open",on);$("button",l).setAttribute("aria-expanded",on)})})});
 
-/* Team slider. The middle card is the only one reachable by Tab; the others are inert until shown. Large text sizes keep the plain grid. */
-$$("[data-cf]").forEach(function(c){if(document.documentElement.classList.contains("big-t"))return;
- var it=$$(".cf-i",c),d=$$("[data-cfi]",c),st=$("[data-cfs]",c),n=it.length,k=0,first=true;if(n<2)return;
- c.classList.add("on");$(".cf-n",c).hidden=false;
- function fit(){var h=0;it.forEach(function(i){h=Math.max(h,i.offsetHeight)});c.style.setProperty("--cfh",(h+56)+"px")}
- function go(j){k=(j+n)%n;it.forEach(function(i,x){var r=(x-k+n)%n,cl=r===0?"c0":r===1?"cr":r===n-1?"cl":"";i.className="cf-i"+(cl?" "+cl:"");i.inert=r!==0;i.setAttribute("aria-hidden",r!==0)});
-  d.forEach(function(b,x){b.setAttribute("aria-current",x===k)});if(!first)st.textContent=(k+1)+" of "+n+": "+$("h3",it[k]).textContent;first=false}
- $("[data-cfp]",c).addEventListener("click",function(){go(k-1)});$("[data-cfn]",c).addEventListener("click",function(){go(k+1)});
- d.forEach(function(b,x){b.addEventListener("click",function(){go(x)})});
- it.forEach(function(i,x){i.addEventListener("click",function(){if(x!==k)go(x)})});
+/* Team coverflow. Five cards show: the middle one, two each side. Only the middle card can be tabbed to and opened;
+   a side card, when clicked, moves to the middle. It advances every 4 seconds unless motion is reduced; Pause stops it,
+   and pointing at it or focusing inside it pauses it too. Large text sizes keep the plain grid. */
+$$("[data-cf]").forEach(function(c){var R=document.documentElement;if(R.classList.contains("big-t"))return;
+ var it=$$(".cf-i",c),d=$$("[data-cfi]",c),st=$("[data-cfs]",c),pp=$("[data-cfpp]",c),n=it.length,k=0,first=true,timer=null,held=false,user=false;if(n<2)return;
+ var calm=R.classList.contains("still")||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+ c.classList.add("on");$(".cf-n",c).hidden=false;if(calm){pp.hidden=true}
+ var P=[[-2,-.86,.68,.5],[-1,-.555,.84,.85],[0,0,1,1],[1,.555,.84,.85],[2,.86,.68,.5]];
+ function size(){var w=c.clientWidth<560?Math.min(176,c.clientWidth*.5):220;c.style.setProperty("--cfw",w+"px");c.style.setProperty("--cfh",(w+150)+"px");return w}
+ var W=size();
+ function go(j,say){k=(j+n)%n;it.forEach(function(i,x){var o=x-k;if(o>n/2)o-=n;if(o<-n/2)o+=n;var p=null;P.forEach(function(q){if(q[0]===o)p=q});
+   var b=$(".cf-c",i);i.classList.toggle("c0",o===0);
+   if(!p){i.style.opacity=0;i.style.transform="translateX(0) scale(.5)";i.style.zIndex=0;i.style.pointerEvents="none"}
+   else{i.style.opacity=p[3];i.style.transform="translateX("+(p[1]*W)+"px) scale("+p[2]+")";i.style.zIndex=10-Math.abs(o);i.style.pointerEvents="auto"}
+   i.setAttribute("aria-hidden",o!==0);b.tabIndex=o===0?0:-1;
+   if(o===0){if(b.dataset.dlg)b.setAttribute("data-dialog",b.dataset.dlg)}else{if(b.getAttribute("data-dialog"))b.dataset.dlg=b.getAttribute("data-dialog");b.removeAttribute("data-dialog")}});
+  d.forEach(function(b,x){b.setAttribute("aria-current",x===k)});
+  if(say&&!first)st.textContent=(k+1)+" of "+n+": "+$(".cf-nm",it[k]).textContent;first=false}
+ function stop(){clearInterval(timer);timer=null}
+ function run(){stop();if(!calm&&!user&&!held)timer=setInterval(function(){go(k+1,false)},4000)}
+ function step(j){go(j,true);run()}
+ $("[data-cfp]",c).addEventListener("click",function(){step(k-1)});$("[data-cfn]",c).addEventListener("click",function(){step(k+1)});
+ d.forEach(function(b,x){b.addEventListener("click",function(){step(x)})});
+ it.forEach(function(i,x){i.addEventListener("click",function(e){if(x!==k){e.preventDefault();e.stopPropagation();step(x)}},true)});
+ pp.addEventListener("click",function(){user=!user;pp.textContent=user?"Play":"Pause";run()});
+ c.addEventListener("mouseenter",function(){held=true;stop()});c.addEventListener("mouseleave",function(){held=false;run()});
+ c.addEventListener("focusin",function(){held=true;stop()});c.addEventListener("focusout",function(e){if(!c.contains(e.relatedTarget)){held=false;run()}});
  var sx=null;c.addEventListener("touchstart",function(e){sx=e.touches[0].clientX},{passive:true});
- c.addEventListener("touchend",function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40)go(k+(dx<0?1:-1));sx=null});
- go(0);fit();addEventListener("resize",fit);addEventListener("load",fit)});
+ c.addEventListener("touchend",function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40)step(k+(dx<0?1:-1));sx=null});
+ addEventListener("resize",function(){W=size();go(k,false)});
+ go(0,false);run()});
 
 /* Focus areas: one group open at a time. Pointing at a group opens it on wide screens. */
 $$(".fa").forEach(function(f){var open=function(b){$$(".fa>li",f).forEach(function(l){var on=l.contains(b);l.classList.toggle("open",on);$(".fa-b",l).setAttribute("aria-expanded",on)})};
